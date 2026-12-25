@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AstroNexx 2.5 Advance</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#04060d',
+            cyanGlow: '#22d3ee',
+            indigoGlow: '#6366f1',
+            violetGlow: '#a855f7',
+          },
+        },
+      },
+    };</script>
+
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <link rel="stylesheet" href="/styles.css" />
+
+</head>
+<body class="dark bg-obsidian text-slate-100 antialiased selection:bg-cyan-400/30 selection:text-cyan-100 overflow-hidden">
+  <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <div class="relative z-10 flex h-screen w-screen overflow-hidden">
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 shrink-0 flex flex-col glass border-r border-slate-800/80 transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="p-4 border-b border-slate-800/80 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400/25 via-indigo-500/25 to-violet-500/25 border border-cyan-400/40 flex items-center justify-center shrink-0">
+            <span class="text-cyan-300 font-display font-bold text-sm">AX</span>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-semibold text-sm tracking-tight text-white truncate">AstroNexx 2.5</div>
+            <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300/80">Advance Studio</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60" aria-label="Close sidebar">✕</button>
+      </div>
+      <div class="p-3 space-y-2">
+        <button onclick="createNewSession()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border border-cyan-400/35 text-cyan-100 text-xs font-medium hover:border-cyan-300/70 transition">
+          <span>+ New Session</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-900/80 border border-slate-700 text-[10px] font-mono text-slate-300">Ctrl+K</kbd>
+        </button>
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <button id="ws-assistant" onclick="setWorkspace('assistant')" class="mode-pill active justify-center">Chat AI</button>
+          <button id="ws-image" onclick="setWorkspace('image')" class="mode-pill justify-center">Image Studio</button>
+        </div>
+      </div>
+      <div class="px-3 pb-2">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 px-1 mb-1.5">Recent Sessions</div>
+        <div id="sessions-list" class="space-y-1 max-h-48 overflow-y-auto pr-0.5"></div>
+      </div>
+      <div class="px-3 py-2 border-t border-slate-800/70">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 px-1 mb-1.5">Quick Prompts</div>
+        <div class="space-y-1 text-xs">
+          <button onclick="applyTemplate('Verify facts, list assumptions, and give a crisp summary of: ')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-cyan-200 truncate">• Verify &amp; Fact-Check</button>
+          <button onclick="applyTemplate('Extract all structured data or tables cleanly from this image.')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-cyan-200 truncate">• Extract Table from Image</button>
+          <button onclick="applyTemplate('Perform a deep code review with security risks, bugs, and fixes: ')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-cyan-200 truncate">• Deep Code Review</button>
+          <button onclick="applyTemplate('Summarize and organize these handwritten notes with action items.')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-cyan-200 truncate">• Analyze Handwritten Notes</button>
+        </div>
+      </div>
+      <div class="mt-auto p-3 border-t border-slate-800/80 space-y-2">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+          <span>Developed by <strong class="text-slate-200">Gautam</strong></span>
+          <button onclick="clearAllHistory()" class="text-rose-300/80 hover:text-rose-200 text-[11px]">Clear All</button>
+        </div>
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 text-[11px] font-mono text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Neural Core</span>
+          <span id="fps-counter">60fps UI</span>
+        </div>
+      </div>
+    </aside>
+    <main class="flex-1 flex flex-col min-w-0 h-full">
+      <header class="h-14 shrink-0 glass border-b border-slate-800/80 px-3 sm:px-5 flex items-center justify-between gap-2 relative">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800/60" aria-label="Open sidebar">☰</button>
+          <h1 id="header-title" class="font-display font-semibold text-sm sm:text-base text-white truncate">AI Assistant</h1>
+          <span id="session-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/10 border border-cyan-400/30 text-cyan-200">v2.5</span>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div id="accuracy-toggle" class="hidden sm:inline-flex items-center rounded-xl bg-slate-900/80 border border-slate-800 p-0.5">
+            <button id="mode-high" onclick="setAccuracyMode('high')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-200">High Accuracy</button>
+            <button id="mode-balanced" onclick="setAccuracyMode('balanced')" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200">Balanced</button>
+          </div>
+          <button onclick="exportChatMarkdown()" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-900/75 border border-slate-800 text-slate-300 hover:border-cyan-400/40 hover:text-cyan-200">MD</button>
+          <button onclick="exportChatJSON()" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-900/75 border border-slate-800 text-slate-300 hover:border-cyan-400/40 hover:text-cyan-200">JSON</button>
+          <div class="relative">
+            <button id="bg-settings-btn" onclick="toggleBgPopover()" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-900/75 border border-slate-800 text-cyan-200 hover:border-cyan-400/50">✦ Live BG</button>
+            <div id="bg-popover" class="hidden absolute right-0 mt-2 w-64 glass rounded-2xl border border-slate-700/80 p-3.5 shadow-2xl z-50 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-white">Live Background</span>
+                <button id="bg-pause-btn" onclick="toggleBgPause()" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-cyan-200">Pause</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                <button onclick="setBgPreset('nebula')" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-cyan-500/20 text-slate-200">Nebula</button>
+                <button onclick="setBgPreset('aurora')" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-cyan-500/20 text-slate-200">Aurora</button>
+                <button onclick="setBgPreset('grid')" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-cyan-500/20 text-slate-200">Grid</button>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                  <span>Intensity</span>
+                  <span id="bg-intensity-val">100%</span>
+                </div>
+                <input id="bg-intensity" type="range" min="15" max="150" value="100" oninput="setBgIntensity(this.value)" class="w-full accent-cyan-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <section id="workspace-assistant" class="flex-1 flex flex-col min-h-0">
+        <div id="chat-messages" class="flex-1 overflow-y-auto px-3 sm:px-6 py-5 space-y-4"></div>
+        <div class="shrink-0 p-3 sm:px-6 sm:pb-5 pt-2">
+          <div id="chat-attachments" class="flex flex-wrap gap-2 mb-2"></div>
+          <div id="drop-zone" class="glass rounded-2xl border border-slate-700/80 focus-within:border-cyan-400/60 transition p-2.5 sm:p-3">
+            <textarea id="chat-input" rows="2" placeholder="Ask AstroNexx 2.5 anything, paste an image, or drop a file..." class="w-full bg-transparent text-sm text-slate-100 placeholder-slate-400 resize-none focus:outline-none"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/70">
+              <div class="flex items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs text-slate-200 cursor-pointer">
+                  <span>📎 Attach</span>
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleChatFileSelect(event)" />
+                </label>
+                <button type="button" onclick="quickGenerateFromChat()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-400/30 hover:border-indigo-300/60 text-xs text-indigo-200">
+                  <span>🎨 Gen Image</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="hidden sm:inline text-[11px] text-slate-400">Enter to send • Shift+Enter newline</span>
+                <button id="stop-btn" type="button" onclick="cancelActiveRequest()" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-medium">Stop</button>
+                <button id="send-btn" type="button" onclick="sendChatMessage()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 text-slate-950 font-semibold text-xs hover:brightness-110 transition">Send →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="workspace-image" class="hidden flex-1 flex-col min-h-0 overflow-y-auto px-3 sm:px-6 py-5 space-y-4">
+        <div class="glass rounded-2xl border border-slate-700/80 p-4 sm:p-5 space-y-4 max-w-4xl w-full mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-lg font-semibold text-white">AstroNexx Image Studio</h2>
+              <p class="text-xs text-slate-400">Generate visuals from prompts, choose aspect ratio &amp; style presets, and download.</p>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200">Server Proxy Ready</span>
+          </div>
+          <textarea id="img-prompt" rows="3" placeholder="Describe the image you want to generate..." class="w-full rounded-xl bg-slate-950/75 border border-slate-800 focus:border-cyan-400/60 p-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none"></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Aspect Ratio</label>
+              <select id="img-aspect" class="w-full rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-xs text-slate-100 focus:outline-none">
+                <option value="1:1">1:1 (Square)</option>
+                <option value="16:9">16:9 (Widescreen)</option>
+                <option value="9:16">9:16 (Portrait / Reel)</option>
+                <option value="4:3">4:3 (Classic)</option>
+                <option value="3:4">3:4 (Poster)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Style Preset</label>
+              <select id="img-style" class="w-full rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-xs text-slate-100 focus:outline-none">
+                <option value="photorealistic">Photorealistic</option>
+                <option value="cinematic">Cinematic Sci-Fi</option>
+                <option value="digital-art">Concept Digital Art</option>
+                <option value="anime">Anime Illustration</option>
+                <option value="minimal-logo">Minimalist Brand Logo</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button id="img-gen-btn" type="button" onclick="generateStudioImage()" class="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-semibold text-xs hover:brightness-110 transition">Generate Image ✦</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="presetPrompt('Neon cyberpunk street in Mumbai at night, rain reflections, 35mm lens')" class="studio-chip">Cyber Mumbai</button>
+            <button type="button" onclick="presetPrompt('Minimalist geometric emblem logo for a space AI startup, cyan and obsidian')" class="studio-chip">AI Logo</button>
+            <button type="button" onclick="presetPrompt('Serene Himalayan sunrise over snow peaks, crisp golden rim light')" class="studio-chip">Himalayas</button>
+            <button type="button" onclick="presetPrompt('3D isometric server core with glowing fiber optics, studio lighting')" class="studio-chip">3D Core</button>
+          </div>
+          <div id="img-status" class="text-xs text-slate-400"></div>
+          <div id="img-gallery" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+      <footer class="shrink-0 py-1.5 px-4 text-center text-[11px] text-slate-500 border-t border-slate-900/80">
+        AstroNexx 2.5 • Developed by Gautam
+      </footer>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
